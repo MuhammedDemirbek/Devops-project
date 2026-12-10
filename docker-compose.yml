@@ -5,6 +5,7 @@ services:
       - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=proxy"
       - "--entrypoints.web.address=:80"
     ports:
       - "80:80"
@@ -13,6 +14,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - proxy
+
   informatiepagina:
     image: nginx:1.27-alpine
     volumes:
@@ -23,5 +25,46 @@ services:
     networks:
       - proxy
 
+  nextcloud-db:
+    image: mariadb:11.4
+    command: --transaction-isolation=READ-COMMITTED
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - nextcloud-db-data:/var/lib/mysql
+    networks:
+      - nextcloud-intern
+
+  nextcloud:
+    image: nextcloud:35-apache
+    depends_on:
+      - nextcloud-db
+    environment:
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: cloud.${DOMEIN}
+    volumes:
+      - nextcloud-data:/var/www/html
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cloud.rule=Host(`cloud.${DOMEIN}`)"
+    networks:
+      - proxy
+      - nextcloud-intern
+
 networks:
   proxy:
+    name: proxy
+  nextcloud-intern:
+    internal: true
+
+volumes:
+  nextcloud-db-data:
+  nextcloud-data:
