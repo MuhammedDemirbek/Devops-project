@@ -1,0 +1,8 @@
+# geheim
+.env
+
+# data containers
+data/
+
+# backups
+backups/
