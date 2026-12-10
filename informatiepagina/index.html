@@ -1,15 +1,44 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DevOps project setup</title>
-  </head>
-  <body>
-    <h1>Dit is mijn self-hosted setup</h1>
-    <p>
-      Op de pagina leg ik uit welke diensten er beschikbaar zijn en hoe de setup
-      werkt
-    </p>
-  </body>
-</html>
+<h1>Mijn self-hosted setup</h1>
+<h3>Infopagina</h3>
+<p>Deze pagina. Een statische website met nginx, die mijn setup uitlegt.</p>
+<p>
+  Dit is mijn self-hosted setup voor DevOps. Alle diensten draaien in containers
+  en worden opgestart met Docker Compose.
+</p>
+
+<h2>Diensten</h2>
+<p>komen nog</p>
+
+<h3>Traefik (reverse proxy)</h3>
+<p>
+  Traefik ontvangt het verkeer en stuurt het op basis van het subdomein door
+  naar de juiste container. Diensten worden toegevoegd met labels in
+  docker-compose.yml. enkel Containers met <code>traefik.enable=true</code>
+  zijn publiek bereikbaar.
+</p>
+
+<h3>Nextcloud</h3>
+<p>
+  Mijn eigen cloudopslag voor bestanden en agenda. Ik gebruik het om
+  persoonlijke dingen te bewaren. Het voelt ook veiliger aangezien ik degene ben
+  die het host. Nextcloud maakt gebruik van mariaDB om data op te slaan
+</p>
+
+<h2>Netwerken en beveiliging</h2>
+<ul>
+  <li><strong>proxy</strong>: Traefik en alle publieke diensten.</li>
+  <li>
+    <strong>nextcloud-intern</strong>: alleen Nextcloud en MariaDB. Dit netwerk
+    is intern en zo is dus de database niet bereikbaar van buitenaf. Ook niet
+    voor Traefik.
+  </li>
+  <li>
+    Wachtwoorden staan in een <code>.env</code>-bestand dat niet in Git staat.
+  </li>
+</ul>
+
+<h2>Back-ups</h2>
+<p>[komt later]</p>
+
+<h2>Automatisering</h2>
+<p>[komt later]</p>
