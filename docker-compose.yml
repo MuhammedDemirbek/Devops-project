@@ -19,7 +19,7 @@ services:
       - ./informatiepagina:/usr/share/nginx/html:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.info.rule=Host(`info.localhost`)"
+      - "traefik.http.routers.info.rule=Host(`info.${DOMEIN}`)"
     networks:
       - proxy
 
