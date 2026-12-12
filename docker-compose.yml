@@ -33,6 +33,17 @@ services:
     networks:
       - proxy
 
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    volumes:
+      - uptime-kuma-data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.status.rule=Host(`status.${DOMEIN}`)"
+      - "traefik.http.services.status.loadbalancer.server.port=3001"
+    networks:
+      - proxy
+
   nextcloud-db:
     image: mariadb:11.4
     command: --transaction-isolation=READ-COMMITTED
@@ -57,7 +68,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
       NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
-      NEXTCLOUD_TRUSTED_DOMAINS: cloud.${DOMEIN}
+      NEXTCLOUD_TRUSTED_DOMAINS: "cloud.${DOMEIN} nextcloud"
     volumes:
       - nextcloud-data:/var/www/html
     labels:
@@ -76,3 +87,4 @@ networks:
 volumes:
   nextcloud-db-data:
   nextcloud-data:
+  uptime-kuma-data:
