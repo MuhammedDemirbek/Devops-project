@@ -25,6 +25,14 @@ services:
     networks:
       - proxy
 
+  budget:
+    build: ./budgetApp
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.budget.rule=Host(`budget.${DOMEIN}`)"
+    networks:
+      - proxy
+
   nextcloud-db:
     image: mariadb:11.4
     command: --transaction-isolation=READ-COMMITTED
