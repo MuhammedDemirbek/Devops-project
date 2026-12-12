@@ -1,0 +1,106 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #1f2937;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.kaart {
+  background: white;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.kaart h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  margin: 4px 0;
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: white;
+  background: #2563eb;
+  cursor: pointer;
+  margin: 4px 0;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+#inkomst-knop {
+  background: #16a34a;
+}
+
+#uitgave-knop {
+  background: #dc2626;
+}
+
+.reset {
+  text-align: center;
+}
+
+#reset-knop {
+  background: #6b7280;
+}
+
+.groen {
+  color: #16a34a;
+}
+
+.rood {
+  color: #dc2626;
+}
+
+.totaal {
+  font-weight: bold;
+  font-size: 1.2rem;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 10px;
+}
+
+#lijst {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#lijst li {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+
+#lijst li.inkomst {
+  color: #16a34a;
+  border-left: 4px solid #16a34a;
+}
+
+#lijst li.uitgave {
+  color: #dc2626;
+  border-left: 4px solid #dc2626;
+}
