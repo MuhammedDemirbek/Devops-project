@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mijn budget</title>
+  </head>
+  <body>
+    <h1>Mijn budget</h1>
+
+    <h2>Startbudget</h2>
+    <input
+      id="startbudget"
+      type="number"
+      step="0.01"
+      placeholder="Startbudget (€)"
+    />
+    <button id="startbudget-knop">Opslaan</button>
+
+    <h2>Inkomst of uitgave toevoegen</h2>
+    <input id="omschrijving" type="text" placeholder="Omschrijving" />
+    <input
+      id="bedrag"
+      type="number"
+      step="0.01"
+      min="0"
+      placeholder="Bedrag (€)"
+    />
+    <button id="inkomst-knop">Inkomst toevoegen</button>
+    <button id="uitgave-knop">Uitgave toevoegen</button>
+
+    <h2>Overzicht</h2>
+    <p>Totale inkomsten: € <span id="totaal-inkomsten">0.00</span></p>
+    <p>Totale uitgaven: € <span id="totaal-uitgaven">0.00</span></p>
+    <p>Overgebleven budget: € <span id="overgebleven">0.00</span></p>
+
+    <h2>Geschiedenis</h2>
+    <ul id="lijst"></ul>
+  </body>
+</html>
