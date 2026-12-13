@@ -1,44 +1,151 @@
-<h1>Mijn self-hosted setup</h1>
-<h3>Infopagina</h3>
-<p>Deze pagina. Een statische website met nginx, die mijn setup uitlegt.</p>
-<p>
-  Dit is mijn self-hosted setup voor DevOps. Alle diensten draaien in containers
-  en worden opgestart met Docker Compose.
-</p>
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mijn self-hosted setup</title>
+  </head>
+  <body>
+    <h1>Mijn self-hosted setup</h1>
+    <p>
+      Hier leg ik uit welke diensten op mijn server draaien en waarom. Alles
+      draait in Docker-containers met Docker Compose. Code:
+      <a href="https://github.com/MuhammedDemirbek/devops-project">GitHub</a>.
+    </p>
 
-<h2>Diensten</h2>
-<p>komen nog</p>
+    <h1>Diensten</h1>
 
-<h3>Traefik (reverse proxy)</h3>
-<p>
-  Traefik ontvangt het verkeer en stuurt het op basis van het subdomein door
-  naar de juiste container. Diensten worden toegevoegd met labels in
-  docker-compose.yml. enkel Containers met <code>traefik.enable=true</code>
-  zijn publiek bereikbaar.
-</p>
+    <h2>Traefik</h2>
+    <h3>Algemeen doel</h3>
+    <p>
+      Reverse proxy: stuurt verkeer op basis van het subdomein door naar de
+      juiste container.
+    </p>
+    <h3>Motivatie</h3>
 
-<h3>Nextcloud</h3>
-<p>
-  Mijn eigen cloudopslag voor bestanden en agenda. Ik gebruik het om
-  persoonlijke dingen te bewaren. Het voelt ook veiliger aangezien ik degene ben
-  die het host. Nextcloud maakt gebruik van mariaDB om data op te slaan
-</p>
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        Configuratie via labels; <code>exposedbydefault=false</code>, dus alleen
+        diensten met <code>traefik.enable=true</code> zijn bereikbaar.
+      </li>
+      <li>
+        Docker-socket read-only (<code>:ro</code>). Traefik is de enige
+        container met poorten naar buiten.
+      </li>
+      <li>
+        Bron: theorie 12 en 20,
+        <a href="https://doc.traefik.io/traefik/providers/docker/"
+          >Traefik-docs</a
+        >.
+      </li>
+    </ul>
 
-<h2>Netwerken en beveiliging</h2>
-<ul>
-  <li><strong>proxy</strong>: Traefik en alle publieke diensten.</li>
-  <li>
-    <strong>nextcloud-intern</strong>: alleen Nextcloud en MariaDB. Dit netwerk
-    is intern en zo is dus de database niet bereikbaar van buitenaf. Ook niet
-    voor Traefik.
-  </li>
-  <li>
-    Wachtwoorden staan in een <code>.env</code>-bestand dat niet in Git staat.
-  </li>
-</ul>
+    <h2>Informatiepagina</h2>
+    <h3>Algemeen doel</h3>
+    <p>Deze pagina: uitleg over de setup.</p>
+    <h3>Motivatie</h3>
 
-<h2>Back-ups</h2>
-<p>[komt later]</p>
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        <code>nginx:1.27-alpine</code> met een read-only bind mount: tekst
+        aanpassen zonder herbouwen.
+      </li>
+    </ul>
 
-<h2>Automatisering</h2>
-<p>[komt later]</p>
+    <h2>Budget-app (eigen applicatie)</h2>
+    <h3>Algemeen doel</h3>
+    <p>
+      Zelfgeschreven app (HTML/CSS/JS) om inkomsten, uitgaven en het
+      overgebleven budget bij te houden.
+    </p>
+    <h3>Motivatie</h3>
+
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        Eigen Dockerfile (<code>FROM nginx:1.27-alpine</code> +
+        <code>COPY</code>): de bestanden zitten in het image.
+      </li>
+      <li>
+        Gegevens in de localStorage van de browser, dus geen database of volume
+        nodig.
+      </li>
+      <li>
+        <code>textContent</code> in plaats van <code>innerHTML</code> tegen XSS.
+      </li>
+    </ul>
+
+    <h2>Nextcloud (met MariaDB)</h2>
+    <h3>Algemeen doel</h3>
+    <p>
+      Eigen cloudopslag, zoals Google Drive. MariaDB bewaart gebruikers en
+      bestandsinformatie.
+    </p>
+    <h3>Motivatie</h3>
+
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        Database alleen op het interne netwerk <code>nextcloud-intern</code>,
+        niet bereikbaar van buitenaf.
+      </li>
+      <li>
+        Aparte root- en app-gebruiker in MariaDB; wachtwoorden in
+        <code>.env</code>.
+      </li>
+      <li>
+        <code>nextcloud</code> toegevoegd aan de trusted domains, zodat Uptime
+        Kuma geen 400-fout krijgt.
+      </li>
+      <li>
+        Bron:
+        <a href="https://hub.docker.com/_/nextcloud">Docker Hub: nextcloud</a>.
+      </li>
+    </ul>
+
+    <h2>Uptime Kuma</h2>
+    <h3>Algemeen doel</h3>
+    <p>Controleert elke minuut of mijn diensten online zijn.</p>
+    <h3>Motivatie</h3>
+
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        Tag <code>2</code> zoals de maker aanraadt; poort 3001 via een
+        Traefik-label.
+      </li>
+      <li>
+        Monitors via servicenamen (bv. <code>http://budget</code>) op het
+        netwerk <code>proxy</code>.
+      </li>
+    </ul>
+
+    <h2>Vikunja (met PostgreSQL)</h2>
+    <h3>Algemeen doel</h3>
+    <p>Takenlijst en planner met projecten en deadlines.</p>
+    <h3>Motivatie</h3>
+
+    <h3>Technische opmerkingen</h3>
+    <ul>
+      <li>
+        Database op een eigen intern netwerk, met een healthcheck; Vikunja start
+        pas als de database klaar is.
+      </li>
+      <li>
+        Registratie uitgeschakeld; geheime sleutel voor login-tokens in
+        <code>.env</code>.
+      </li>
+      <li>
+        Draait als gebruiker 1000 (niet root), daarom eenmalig
+        <code>chown</code> op het volume.
+      </li>
+    </ul>
+
+    <h1>Deployment</h1>
+    <p>></p>
+
+    <h1>Back-ups</h1>
+  </body>
+</html>
