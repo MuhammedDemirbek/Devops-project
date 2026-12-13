@@ -6,3 +6,5 @@ data/
 
 # backups
 backups/
+# Let's Encrypt
+letsencrypt/

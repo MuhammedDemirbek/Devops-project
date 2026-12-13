@@ -1,51 +1,82 @@
 services:
   traefik:
     image: traefik:v3.8
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     command:
-      - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=proxy"
       - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls=true"
+      - "--entrypoints.websecure.http.tls.certresolver=le"
+      - "--certificatesresolvers.le.acme.email=${ACME_EMAIL}"
+      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.le.acme.caserver=${ACME_CASERVER}"
+      - "--certificatesresolvers.le.acme.httpchallenge.entrypoint=web"
+      - "--api.dashboard=true"
     ports:
       - "80:80"
-      - "8080:8080"
+      - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${DOMEIN}`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls.certresolver=le"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=dashboard-auth"
+      - "traefik.http.middlewares.dashboard-auth.basicauth.users=${DASHBOARD_AUTH}"
     networks:
       - proxy
 
   informatiepagina:
     image: nginx:1.27-alpine
+    restart: unless-stopped
     volumes:
       - ./informatiepagina:/usr/share/nginx/html:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.info.rule=Host(`info.${DOMEIN}`)"
+      - "traefik.http.routers.info.entrypoints=websecure"
+      - "traefik.http.routers.info.tls.certresolver=le"
     networks:
       - proxy
 
   budget:
     build: ./budgetApp
+    restart: unless-stopped
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.budget.rule=Host(`budget.${DOMEIN}`)"
+      - "traefik.http.routers.budget.entrypoints=websecure"
+      - "traefik.http.routers.budget.tls.certresolver=le"
     networks:
       - proxy
 
   uptime-kuma:
     image: louislam/uptime-kuma:2
+    restart: unless-stopped
     volumes:
       - uptime-kuma-data:/app/data
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.status.rule=Host(`status.${DOMEIN}`)"
+      - "traefik.http.routers.status.entrypoints=websecure"
+      - "traefik.http.routers.status.tls.certresolver=le"
       - "traefik.http.services.status.loadbalancer.server.port=3001"
     networks:
       - proxy
 
   nextcloud-db:
     image: mariadb:11.4
+    restart: unless-stopped
     command: --transaction-isolation=READ-COMMITTED
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -59,6 +90,7 @@ services:
 
   nextcloud:
     image: nextcloud:35-apache
+    restart: unless-stopped
     depends_on:
       - nextcloud-db
     environment:
@@ -69,17 +101,21 @@ services:
       NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
       NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
       NEXTCLOUD_TRUSTED_DOMAINS: "cloud.${DOMEIN} nextcloud"
+      OVERWRITEPROTOCOL: https
     volumes:
       - nextcloud-data:/var/www/html
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cloud.rule=Host(`cloud.${DOMEIN}`)"
+      - "traefik.http.routers.cloud.entrypoints=websecure"
+      - "traefik.http.routers.cloud.tls.certresolver=le"
     networks:
       - proxy
       - nextcloud-intern
 
   vikunja-db:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_USER: vikunja
       POSTGRES_PASSWORD: ${VIKUNJA_DB_PASSWORD}
@@ -96,14 +132,14 @@ services:
 
   vikunja:
     image: vikunja/vikunja:2.8.0
+    restart: unless-stopped
     depends_on:
       vikunja-db:
         condition: service_healthy
     environment:
-      VIKUNJA_SERVICE_PUBLICURL: http://taken.${DOMEIN}
+      VIKUNJA_SERVICE_PUBLICURL: https://taken.${DOMEIN}
       VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SECRET}
       VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
-
       VIKUNJA_DATABASE_TYPE: postgres
       VIKUNJA_DATABASE_HOST: vikunja-db
       VIKUNJA_DATABASE_USER: vikunja
@@ -114,6 +150,8 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.taken.rule=Host(`taken.${DOMEIN}`)"
+      - "traefik.http.routers.taken.entrypoints=websecure"
+      - "traefik.http.routers.taken.tls.certresolver=le"
       - "traefik.http.services.taken.loadbalancer.server.port=3456"
     networks:
       - proxy
