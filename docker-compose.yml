@@ -78,13 +78,58 @@ services:
       - proxy
       - nextcloud-intern
 
+  vikunja-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: vikunja
+      POSTGRES_PASSWORD: ${VIKUNJA_DB_PASSWORD}
+      POSTGRES_DB: vikunja
+    volumes:
+      - vikunja-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vikunja"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 5s
+    networks:
+      - vikunja-intern
+
+  vikunja:
+    image: vikunja/vikunja:2.8.0
+    depends_on:
+      vikunja-db:
+        condition: service_healthy
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: http://taken.${DOMEIN}
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SECRET}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: vikunja-db
+      VIKUNJA_DATABASE_USER: vikunja
+      VIKUNJA_DATABASE_PASSWORD: ${VIKUNJA_DB_PASSWORD}
+      VIKUNJA_DATABASE_DATABASE: vikunja
+    volumes:
+      - vikunja-files:/app/vikunja/files
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.taken.rule=Host(`taken.${DOMEIN}`)"
+      - "traefik.http.services.taken.loadbalancer.server.port=3456"
+    networks:
+      - proxy
+      - vikunja-intern
+
 networks:
   proxy:
     name: proxy
   nextcloud-intern:
+    internal: true
+  vikunja-intern:
     internal: true
 
 volumes:
   nextcloud-db-data:
   nextcloud-data:
   uptime-kuma-data:
+  vikunja-db-data:
+  vikunja-files:
