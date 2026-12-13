@@ -9,48 +9,48 @@
     <h1>Mijn self-hosted setup</h1>
     <p>
       Hier leg ik uit welke diensten op mijn server draaien en waarom. Alles
-      draait in Docker-containers met Docker Compose. Code:
-      <a href="https://github.com/MuhammedDemirbek/devops-project">GitHub</a>.
+      draait in Docker-containers met Docker Compose.
     </p>
 
     <h1>Diensten</h1>
 
     <h2>Traefik</h2>
-    <h3>Algemeen doel</h3>
+    <h3>Doel</h3>
     <p>
-      Reverse proxy: stuurt verkeer op basis van het subdomein door naar de
-      juiste container.
+      Reverse proxy: stuurt verkeer op basis van het domein door naar de juiste
+      container en zorgt voor HTTPS. let's encrypt gebruikte ik voor https.
     </p>
     <h3>Motivatie</h3>
-
+    <p>
+      
+        De keuze van Traefik was gemaakt doordat dit in de lessen voorkwam en
+        de configuratie ervan ook gedocumenteerd stond</em
+      
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
       <li>
-        Configuratie via labels; <code>exposedbydefault=false</code>, dus alleen
-        diensten met <code>traefik.enable=true</code> zijn bereikbaar.
+        <code>exposedbydefault=false</code>, dus alleen
+        diensten met <code>traefik.enable=true</code> zijn publiek bereikbaar.
       </li>
       <li>
-        Docker-socket read-only (<code>:ro</code>). Traefik is de enige
-        container met poorten naar buiten.
+        HTTPS met certificaten van Let's Encrypt. HTTP wordt automatisch doorgestuurd naar HTTPS.
       </li>
-      <li>
-        Bron: theorie 12 en 20,
-        <a href="https://doc.traefik.io/traefik/providers/docker/"
-          >Traefik-docs</a
-        >.
-      </li>
+
+     
     </ul>
 
     <h2>Informatiepagina</h2>
     <h3>Algemeen doel</h3>
     <p>Deze pagina: uitleg over de setup.</p>
     <h3>Motivatie</h3>
-
+    <p>
+      Ik vond het makkelijker om deze informatie gewoon via een html pagina te deelen, aangezien dat ik goed kan werken met html. Ook voldoet het aan de eis van een statische pagina.
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
       <li>
-        <code>nginx:1.27-alpine</code> met een read-only bind mount: tekst
-        aanpassen zonder herbouwen.
+        <code>nginx:1.27-alpine</code>
       </li>
     </ul>
 
@@ -61,30 +61,33 @@
       overgebleven budget bij te houden.
     </p>
     <h3>Motivatie</h3>
-
+    <p>
+      Als student heb ik verschillende kosten en ik persoonlijk heb soms moeite om mijn centen bij te houden, zonder dat ik teveel verspil. Daarom bouwde ik deze app op om een mooi en duidleijk overzicht te krijgen van mijn eigen uitgaven en inkomsten.
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
       <li>
-        Eigen Dockerfile (<code>FROM nginx:1.27-alpine</code> +
-        <code>COPY</code>): de bestanden zitten in het image.
+        Eigen Dockerfile (<code>FROM nginx:1.27-alpine</code>)
       </li>
       <li>
-        Gegevens in de localStorage van de browser, dus geen database of volume
+        Gegevens worden opgeslagen in de storage van de browser, dus geen database of volume
         nodig.
       </li>
-      <li>
-        <code>textContent</code> in plaats van <code>innerHTML</code> tegen XSS.
-      </li>
+     
     </ul>
 
     <h2>Nextcloud (met MariaDB)</h2>
     <h3>Algemeen doel</h3>
     <p>
       Eigen cloudopslag, zoals Google Drive. MariaDB bewaart gebruikers en
-      bestandsinformatie.
+      bestanden.
     </p>
     <h3>Motivatie</h3>
-
+    <p>
+      Ik gebruik het om persoonlijke dingen te bewaren. Het voelt veiliger,
+      aangezien ik het zelf host.
+      <em>Google drive en Onedrive gebruik ik ook nog altijd aangezien deze heel snel en geoptimaliseerd zijn met windows, maar voor bepaalde bestanden voelt het veiliger om te weten dat ik ze host. Ook is het leuk om ermee te experimenteren</em>
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
       <li>
@@ -92,60 +95,100 @@
         niet bereikbaar van buitenaf.
       </li>
       <li>
-        Aparte root- en app-gebruiker in MariaDB; wachtwoorden in
+       Wachtwoorden in
         <code>.env</code>.
       </li>
+      
       <li>
-        <code>nextcloud</code> toegevoegd aan de trusted domains, zodat Uptime
-        Kuma geen 400-fout krijgt.
+        <code>OVERWRITEPROTOCOL=https</code>, omdat Nextcloud achter Traefik
+        zelf alleen HTTP ziet.
       </li>
-      <li>
-        Bron:
-        <a href="https://hub.docker.com/_/nextcloud">Docker Hub: nextcloud</a>.
-      </li>
+      
     </ul>
 
     <h2>Uptime Kuma</h2>
     <h3>Algemeen doel</h3>
-    <p>Controleert elke minuut of mijn diensten online zijn.</p>
+    <p>Controleert of mijn diensten online zijn.</p>
     <h3>Motivatie</h3>
-
+    <p>
+     Als er een dienst niet werkt, toont het direct dat het niet werkt. Het is handig om te gebruiken, maar ook voor deze opdracht was het handig, want als ik ergens een fout maakte en een dienst lag plat, toonde hij dit. Ik hoefde dus niet zelf te zoeken of een dienst platlag of niet.
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
-      <li>
-        Tag <code>2</code> zoals de maker aanraadt; poort 3001 via een
-        Traefik-label.
-      </li>
+      
       <li>
         Monitors via servicenamen (bv. <code>http://budget</code>) op het
-        netwerk <code>proxy</code>.
+        netwerk proxy.
       </li>
+      <li>Publieke statuspagina zonder login.</li>
     </ul>
 
-    <h2>Vikunja (met PostgreSQL)</h2>
+    <h2>Vikunja</h2>
     <h3>Algemeen doel</h3>
     <p>Takenlijst en planner met projecten en deadlines.</p>
     <h3>Motivatie</h3>
-
+    <p>
+      Een medestudent gebruikte het ooit om een overzicht te hebben van taken/huishouden... Leek me ookhandig om het te gebruiken in mijn dagelijks leven. 
+    </p>
     <h3>Technische opmerkingen</h3>
     <ul>
       <li>
-        Database op een eigen intern netwerk, met een healthcheck; Vikunja start
-        pas als de database klaar is.
+        Database op een eigen intern netwerk.
       </li>
-      <li>
-        Registratie uitgeschakeld; geheime sleutel voor login-tokens in
-        <code>.env</code>.
-      </li>
-      <li>
-        Draait als gebruiker 1000 (niet root), daarom eenmalig
-        <code>chown</code> op het volume.
-      </li>
+      <li>Geheime sleutel voor login-tokens in <code>.env</code>.</li>
+     
     </ul>
 
     <h1>Deployment</h1>
-    <p>></p>
+    <h2>Waar draait het?</h2>
+    <ul>
+      <li>
+        VPS bij Hetzner: CPX22 (2 vCPU, 4 GB RAM), locatie Helsinki, Ubuntu
+        24.04.
+      </li>
+      <li>
+        Domein via DuckDNS: <code>md-devops.duckdns.org</code>; alle subdomeinen
+        wijzen naar dezelfde server.
+      </li>
+      <li>Firewall bij Hetzner: alleen TCP 22 (SSH), 80 en 443 open.</li>
+      <li>Inloggen via SSH met een sleutel, niet met een wachtwoord.</li>
+    </ul>
+    <p>
+      In een theorie/labo werd het aangeraden dit te gebruiken. Makkelijk te gebruiken, account snel geverifieerd en ook handig om met de backups te werken.
+    </p>
+
+    <h2>Opzetten en opstarten</h2>
+    <ol>
+      <li>Docker installeren met het officiële script van Docker.</li>
+      <li><code>git clone</code> van de repository.</li>
+      
+      <li>
+        <code>docker compose up -d</code>, daarna eenmalig de rechten van het
+        Vikunja-volume zetten.
+      </li>
+      <li>Accounts aanmaken in Uptime Kuma en Vikunja.</li>
+    </ol>
+    
+
+   
 
     <h1>Back-ups</h1>
+    <ul>
+      <li>
+        Dagelijkse automatische back-ups van de hele server via Hetzner. De
+        laatste 7 worden bewaard. Bij een volgende backup, wordt de oudste backup van de 7 vervangen door de nieuwste.
+      </li>
+      <li>
+        Voor een manuele back-up zet ik de server eerst uit, zoals Hetzner
+        aanraadt, zodat de databases consistent zijn en niet crashen.
+      </li>
+      <li>
+        Restore getest: Taak aangemaakt in Vikunja genaamd: "backup testen". Hiervan maakte ik een backup. Dan verwijderde ik deze taak. 
+        ik zette daarna de server uit, koos de backup en klikte op "rebuild". De taak "backup testen" verscheen weer op mijn scherm
+      </li>
+    </ul>
+    <p>
+      ik koos voor deze methode omdat het elke dag automatisch gebeurt en ik moet dus zelf niets doen tenzij ik het manueel wil doen. ook vond ik de andere eventuele manieren van backupen technisch moeilijker en het vroeg ook meer tijd.
+    </p>
   </body>
 </html>
